@@ -1,2 +1,2 @@
 venv/, __pycache__/, *.pyc, audit_log.jsonl
-Footage/
+Footage/audit_log.jsonl
