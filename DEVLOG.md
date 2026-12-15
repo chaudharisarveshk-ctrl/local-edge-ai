@@ -8,3 +8,9 @@
 
 \- \*\*Next step:\*\* Build a simple local interface and add custom task/system roles on Day 2.
 
+## Dec 15, 2026 - Simple English Wiki RAG & Local Knowledge Database Integration
+- Downloaded and extracted `corpus.tgz` (`data/corpus.txt`) containing ~50,441 Simple English Wikipedia articles.
+- Built `build_index.py` to stream articles into `knowledge.db` using a SQLite FTS5 virtual table (`50,441` rows indexed).
+- Created `rag_engine.py` to query `knowledge.db` with BM25 ranking and wired `retrieve_context()` into `core_engine.py` with grounding rules and `temperature: 0.2`.
+- Tested queries in the Streamlit UI (`app.py`) and verified logging in `audit_log.jsonl`.
+- Kept `data/` and `*.db` excluded via `.gitignore` while committing code and devlog updates to GitHub.
