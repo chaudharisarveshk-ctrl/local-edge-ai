@@ -23,7 +23,11 @@ if prompt:
         with st.spinner("Thinking locally..."):
             result = ask_local_ai(prompt)
             reply = result.get("response", "").strip()
+            sources = result.get("sources", [])
             latency = result.get("latency_sec")
+            if sources:
+                badges = ", ".join(f"[{s}]" for s in sources)
+                reply = f"{reply}\n\n**Sources:** {badges}"
             if latency is not None:
                 reply = f"{reply}\n\n*Answered in {latency}s*"
             st.markdown(reply)

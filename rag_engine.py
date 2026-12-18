@@ -42,13 +42,15 @@ def _run_fts_query(cur: sqlite3.Cursor, fts_query: str, limit: int) -> list[tupl
     return cur.fetchall()
 
 
-def retrieve_context(query: str, max_results: int = 2, max_chars: int = 1200) -> str:
+def retrieve_context_with_sources(
+    query: str, max_results: int = 3, max_chars: int = 1200
+) -> tuple[str, list[str]]:
     if not DB_PATH.exists():
-        return ""
+        return "", []
 
     keywords = _extract_keywords(query)
     if not keywords:
-        return ""
+        return "", []
 
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
@@ -64,7 +66,21 @@ def retrieve_context(query: str, max_results: int = 2, max_chars: int = 1200) ->
                 if len(rows) >= max_results:
                     break
 
-    # Pass 0: Exact full-title match (e.g., [Summer], [Monsoon])
+    # Pass -1: Exact phrase match for multi-word titles (e.g., [my project])
+    cleaned_q = re.sub(r"[^a-z0-9\s]", "", query.lower())
+    cur.execute(
+        "SELECT title, content FROM articles WHERE LOWER(title) = ? OR ? LIKE '%' || LOWER(title) || '%' LIMIT 5;",
+        (cleaned_q, cleaned_q),
+    )
+    phrase_matches = [(t, c) for (t, c) in cur.fetchall() if len(t.split()) >= 2]
+    _add_rows(phrase_matches)
+
+    # Pass 0: Strict body match requiring ALL core keywords (finds [my project] when words are separated)
+    if len(rows) < max_results and len(keywords) > 1:
+        strict_query = " AND ".join(f'"{w}"' for w in keywords)
+        _add_rows(_run_fts_query(cur, strict_query, max_results * 2))
+
+    # Pass 1: Exact full-title match (e.g., [Summer], [Monsoon])
     for w in keywords:
         if len(rows) >= max_results:
             break
@@ -74,15 +90,10 @@ def retrieve_context(query: str, max_results: int = 2, max_chars: int = 1200) ->
         )
         _add_rows(cur.fetchall())
 
-    # Pass 1: Partial title match
+    # Pass 2: Partial title match
     if len(rows) < max_results:
         title_query = " OR ".join(f'title:"{w}"' for w in keywords)
         _add_rows(_run_fts_query(cur, title_query, max_results * 2))
-
-    # Pass 2: Strict body match requiring all core keywords
-    if len(rows) < max_results and len(keywords) > 1:
-        strict_query = " AND ".join(f'"{w}"' for w in keywords)
-        _add_rows(_run_fts_query(cur, strict_query, max_results * 2))
 
     # Pass 3: Broad fallback across all keywords
     if len(rows) < max_results:
@@ -92,8 +103,16 @@ def retrieve_context(query: str, max_results: int = 2, max_chars: int = 1200) ->
     conn.close()
 
     passages = []
+    titles = []
     for title, content in rows:
+        titles.append(title)
         trimmed = content[:max_chars].strip()
         passages.append(f"[{title}]\n{trimmed}")
 
-    return "\n\n---\n\n".join(passages)
+    return "\n\n---\n\n".join(passages), titles
+
+
+def retrieve_context(query: str, max_results: int = 3, max_chars: int = 1200) -> str:
+    context, _ = retrieve_context_with_sources(query, max_results=max_results, max_chars=max_chars)
+    return context
+    return context

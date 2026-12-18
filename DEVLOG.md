@@ -21,3 +21,23 @@
   - Expanded `STOP_WORDS` in `rag_engine.py` to strip conversational filler words from natural-language questions.
   - Replaced single-query ranking with a 4-tier retrieval pipeline: Pass 0 exact full-title match (`LOWER(title) = ?`), Pass 1 partial title match (`title:"<keyword>"`), Pass 2 strict `AND` body match, and Pass 3 weighted `bm25(articles, 10.0, 1.0)` `OR` fallback.
 - **Verification:** Tested in Streamlit (`app.py`) with multi-word natural queries (`What is a monsoon and how does it affect climate?`, `what is rainy season`) and confirmed grounded responses from the exact topic entries.
+
+## Dec 18, 2026 - Source Citation Badges & Personal notes/ Loader (Day 4 + Day 5)
+
+### What Was Built
+- **Source Citation Badges (`rag_engine.py`, `core_engine.py`, `app.py`):**
+  - Added `retrieve_context_with_sources()` to return both context text and matched source titles.
+  - Added `"sources"` to the `record` dictionary in `core_engine.py`.
+  - Appended `**Sources:** [Title]` badges to `reply` in `app.py` so citations render in the UI and persist in `st.session_state.messages`.
+- **Personal Notes Indexing (`build_index.py`):**
+  - Created `notes\my_project.txt` and added `parse_personal_notes()` to ingest `.txt` and `.md` files into `knowledge.db` (`50,442` total entries).
+- **Retrieval Tuning (`rag_engine.py`):**
+  - Added Pass -1 multi-word phrase matching.
+  - Moved Strict Body `AND` match ahead of single-word exact title matches.
+  - Increased `max_results` from `2` to `3`.
+
+### Problems & Solutions
+1. **`NameError` Risk in `core_engine.py`:** `core_engine.py` returns a `record` dict rather than a standalone `answer` variable. Solved by adding `"sources": sources` directly inside `record` and keeping `return record`.
+2. **`IndentationError` on Line 64 (`return record`):** Unmatched indentation prevented `app.py` from loading. Solved by aligning `return record` to 4 spaces under `with open(...)`.
+3. **`[Edge]` & `[Project]` Crowding Out `[my project]`:** Single-word exact title matches filled both slots before personal notes could rank. Solved by adding Pass -1 phrase matching, prioritizing Strict Body `AND` before single-word exact titles, and raising `max_results` to `3`.
+4. **Verification:** Tested `"What does my local edge AI project use?"` in CLI; confirmed `[my project]` ranked **#1** (`Sources: ['my project', "Kitti's Hog-nosed Bat", 'Edge']`).

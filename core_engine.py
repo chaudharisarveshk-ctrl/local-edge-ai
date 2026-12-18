@@ -2,7 +2,7 @@ import json
 import time
 from datetime import datetime
 import requests
-from rag_engine import retrieve_context
+from rag_engine import retrieve_context_with_sources
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "llama3.2:3b"
@@ -20,7 +20,7 @@ def ask_local_ai(prompt: str, system_role: str = DEFAULT_SYSTEM_ROLE) -> dict:
     start_time = time.time()
 
     # 1. Search knowledge.db for relevant encyclopedia passages
-    context = retrieve_context(prompt)
+    context, sources = retrieve_context_with_sources(prompt)
 
     # 2. Inject matching passages into the prompt sent to Ollama
     if context:
@@ -53,6 +53,7 @@ def ask_local_ai(prompt: str, system_role: str = DEFAULT_SYSTEM_ROLE) -> dict:
         "model": MODEL_NAME,
         "prompt": prompt,
         "grounded": bool(context),
+        "sources": sources,
         "response": data.get("response", "").strip(),
         "latency_sec": elapsed,
     }

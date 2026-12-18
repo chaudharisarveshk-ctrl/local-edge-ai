@@ -62,11 +62,31 @@ def build_database() -> None:
             batch,
         )
         count += len(batch)
+    
+    notes_dir = Path("notes")
+    notes_batch = list(parse_personal_notes(notes_dir))
+    if notes_batch:
+        cur.executemany(
+            "INSERT INTO articles (title, content) VALUES (?, ?);",
+            notes_batch,
+        )
+        count += len(notes_batch)
+        print(f"Indexed {len(notes_batch)} personal note(s) from notes/.")
 
     conn.commit()
     conn.close()
     print(f"Successfully indexed {count} articles into {DB_PATH}")
 
+def parse_personal_notes(notes_dir: Path):
+    """Yield (title, content) for every .txt or .md file inside notes/."""
+    if not notes_dir.exists():
+        return
+    for note_file in notes_dir.glob("*"):
+        if note_file.suffix.lower() in {".txt", ".md"} and note_file.is_file():
+            title = note_file.stem.replace("_", " ").strip()
+            content = note_file.read_text(encoding="utf-8", errors="ignore").strip()
+            if content:
+                yield (title, content)
 
 if __name__ == "__main__":
     build_database()
