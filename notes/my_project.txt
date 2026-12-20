@@ -1,0 +1,1 @@
+My local edge AI project uses Ollama, Python, Streamlit, and SQLite FTS5. 

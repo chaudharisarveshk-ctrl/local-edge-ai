@@ -41,3 +41,12 @@
 2. **`IndentationError` on Line 64 (`return record`):** Unmatched indentation prevented `app.py` from loading. Solved by aligning `return record` to 4 spaces under `with open(...)`.
 3. **`[Edge]` & `[Project]` Crowding Out `[my project]`:** Single-word exact title matches filled both slots before personal notes could rank. Solved by adding Pass -1 phrase matching, prioritizing Strict Body `AND` before single-word exact titles, and raising `max_results` to `3`.
 4. **Verification:** Tested `"What does my local edge AI project use?"` in CLI; confirmed `[my project]` ranked **#1** (`Sources: ['my project', "Kitti's Hog-nosed Bat", 'Edge']`).
+
+## Dec 20, 2026 — Multi-Note Indexing & v1 Freeze
+- Verified clean baseline on commit `971a2ef` (`my project` ranked #1 in CLI smoke test).
+- Added second personal note `notes/hardware_ideas.txt` (ESP32/UART sensor telemetry diagnostics).
+- Re-indexed `knowledge.db` via `build_index.py`: 2 personal notes, 50,443 total entries.
+- Confirmed cross-note CLI retrieval ranked `hardware ideas` #1 ahead of Wikipedia entries.
+- Verified multi-turn Streamlit UI (`microcontroller`, `transformer`) preserves `Sources:` badges and latency across turns.
+- Practiced live-modification drills (`max_chars` snippet cap and empty-file guard in `parse_personal_notes()`).
+- Freezing `local-edge-ai` v1 baseline before starting the combined software + hardware project.

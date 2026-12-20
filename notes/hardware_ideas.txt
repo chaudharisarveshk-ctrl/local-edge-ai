@@ -1,0 +1,1 @@
+"Offline RAG paired with ESP32/UART sensor telemetry for E&TC lab diagnostics." 
