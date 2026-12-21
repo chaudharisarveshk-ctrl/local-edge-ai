@@ -50,3 +50,7 @@
 - Verified multi-turn Streamlit UI (`microcontroller`, `transformer`) preserves `Sources:` badges and latency across turns.
 - Practiced live-modification drills (`max_chars` snippet cap and empty-file guard in `parse_personal_notes()`).
 - Freezing `local-edge-ai` v1 baseline before starting the combined software + hardware project.
+
+## Dec 21, 2026 — Double Block (Part 1 & Part 2)
+- Part 1 (Defensive Indexing): Added `st_size == 0` guard in `build_index.py` (`parse_personal_notes()`), verified with temporary `empty_test.txt` (2 notes, 50,443 entries).
+- Part 2 (Regression & Sync): Verified CLI retrieval (`my project`, `hardware ideas`) and Streamlit UI (`Sources:` badges, `22.66s` latency, strict refusal on `what is c programming`), then pushed a single `main` commit.

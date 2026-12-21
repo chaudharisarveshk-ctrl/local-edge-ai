@@ -82,11 +82,13 @@ def parse_personal_notes(notes_dir: Path):
     if not notes_dir.exists():
         return
     for note_file in notes_dir.glob("*"):
-        if note_file.suffix.lower() in {".txt", ".md"} and note_file.is_file():
-            title = note_file.stem.replace("_", " ").strip()
-            content = note_file.read_text(encoding="utf-8", errors="ignore").strip()
-            if content:
-                yield (title, content)
+            if note_file.suffix.lower() in {".txt", ".md"} and note_file.is_file():
+                if note_file.stat().st_size == 0:
+                    continue
+                title = note_file.stem.replace("_", " ").strip()
+                content = note_file.read_text(encoding="utf-8", errors="ignore").strip()
+                if content:
+                    yield (title, content)
 
 if __name__ == "__main__":
     build_database()
